@@ -1,0 +1,53 @@
+2024-03-15T09:00:12.341Z [INFO]  service=ecommerce-api host=prod-api-01.internal pid=14823 Connected to PostgreSQL pool. pool_size=20 idle=20 active=0
+2024-03-15T09:00:15.002Z [INFO]  service=ecommerce-api host=prod-api-01.internal pid=14823 Application startup complete. Listening on :8080
+2024-03-15T09:14:33.887Z [INFO]  service=ecommerce-api host=prod-api-01.internal pool_size=20 idle=4 active=16 msg="Connection pool utilization high"
+2024-03-15T09:15:01.120Z [WARN]  service=ecommerce-api host=prod-api-01.internal pool_size=20 idle=1 active=19 msg="Connection pool near capacity" threshold=95%
+2024-03-15T09:15:22.445Z [WARN]  service=ecommerce-api host=prod-api-02.internal pool_size=20 idle=2 active=18 msg="Connection pool near capacity" threshold=90%
+2024-03-15T09:15:44.008Z [ERROR] service=ecommerce-api host=prod-api-01.internal msg="Failed to acquire DB connection" error="connection pool exhausted" timeout=5000ms request_id=req-8a92f1b3
+2024-03-15T09:15:44.119Z [ERROR] service=ecommerce-api host=prod-api-01.internal msg="Failed to acquire DB connection" error="connection pool exhausted" timeout=5000ms request_id=req-7c14d9a2
+2024-03-15T09:15:44.231Z [ERROR] service=ecommerce-api host=prod-api-02.internal msg="Failed to acquire DB connection" error="connection pool exhausted" timeout=5000ms request_id=req-2e87b01c
+2024-03-15T09:15:45.003Z [ERROR] service=order-service host=prod-svc-03.internal msg="Upstream DB timeout" upstream=postgres://prod-db-01:5432/ecommerce latency=5012ms request_id=req-f3a0c887
+2024-03-15T09:15:45.887Z [WARN]  service=ecommerce-api host=prod-api-01.internal msg="Retrying DB connection" attempt=1/3 backoff=200ms request_id=req-8a92f1b3
+2024-03-15T09:15:46.091Z [WARN]  service=ecommerce-api host=prod-api-01.internal msg="Retrying DB connection" attempt=2/3 backoff=400ms request_id=req-8a92f1b3
+2024-03-15T09:15:46.502Z [ERROR] service=ecommerce-api host=prod-api-01.internal msg="All retry attempts exhausted" request_id=req-8a92f1b3 status=503
+2024-03-15T09:15:47.001Z [ERROR] service=ecommerce-api host=prod-api-01.internal msg="Transaction rollback" reason="connection lost mid-transaction" tx_id=txn-00291ac table=orders rows_affected=0
+2024-03-15T09:15:47.334Z [ERROR] service=ecommerce-api host=prod-api-02.internal msg="Transaction rollback" reason="connection lost mid-transaction" tx_id=txn-00291bd table=cart rows_affected=0
+2024-03-15T09:15:48.002Z [CRIT]  service=postgres host=prod-db-01.internal pid=22341 msg="max_connections reached" max_connections=200 current=200 waiting=47
+2024-03-15T09:15:48.334Z [ERROR] service=postgres host=prod-db-01.internal msg="FATAL: sorry, too many clients already" client=10.0.1.14 database=ecommerce
+2024-03-15T09:15:48.445Z [ERROR] service=postgres host=prod-db-01.internal msg="FATAL: sorry, too many clients already" client=10.0.1.15 database=ecommerce
+2024-03-15T09:15:48.561Z [ERROR] service=postgres host=prod-db-01.internal msg="FATAL: sorry, too many clients already" client=10.0.1.16 database=ecommerce
+2024-03-15T09:15:49.001Z [WARN]  service=pgbouncer host=prod-db-01.internal msg="Pool full, queueing client" pool=ecommerce_pool queue_depth=31
+2024-03-15T09:15:52.882Z [ERROR] service=pgbouncer host=prod-db-01.internal msg="Client wait timeout exceeded" client=10.0.1.14 wait_time=5002ms pool=ecommerce_pool
+2024-03-15T09:15:53.110Z [ERROR] service=pgbouncer host=prod-db-01.internal msg="Client wait timeout exceeded" client=10.0.1.15 wait_time=5001ms pool=ecommerce_pool
+2024-03-15T09:16:00.004Z [WARN]  service=circuit-breaker host=prod-api-01.internal name=postgres-cb state=CLOSED failure_count=14 threshold=10
+2024-03-15T09:16:00.005Z [WARN]  service=circuit-breaker host=prod-api-01.internal name=postgres-cb msg="Failure threshold exceeded, tripping circuit breaker"
+2024-03-15T09:16:00.006Z [CRIT]  service=circuit-breaker host=prod-api-01.internal name=postgres-cb state=OPEN msg="Circuit breaker OPEN. Rejecting DB calls." open_until=2024-03-15T09:16:30Z
+2024-03-15T09:16:00.112Z [CRIT]  service=circuit-breaker host=prod-api-02.internal name=postgres-cb state=OPEN msg="Circuit breaker OPEN. Rejecting DB calls." open_until=2024-03-15T09:16:30Z
+2024-03-15T09:16:01.002Z [ERROR] service=ecommerce-api host=prod-api-01.internal msg="Health check failed" check=database status=UNHEALTHY latency=N/A reason="circuit breaker open"
+2024-03-15T09:16:01.223Z [ERROR] service=ecommerce-api host=prod-api-02.internal msg="Health check failed" check=database status=UNHEALTHY latency=N/A reason="circuit breaker open"
+2024-03-15T09:16:02.001Z [ERROR] service=load-balancer host=prod-lb-01.internal msg="Backend health check failed" backend=prod-api-01.internal:8080 removing_from_rotation=false
+2024-03-15T09:16:02.115Z [ERROR] service=load-balancer host=prod-lb-01.internal msg="Backend health check failed" backend=prod-api-02.internal:8080 removing_from_rotation=false
+2024-03-15T09:16:03.558Z [ERROR] service=order-service host=prod-svc-03.internal msg="Failed to persist order" order_id=ORD-882941 error="circuit breaker open" user_id=usr-40291
+2024-03-15T09:16:04.221Z [ERROR] service=order-service host=prod-svc-03.internal msg="Failed to persist order" order_id=ORD-882942 error="circuit breaker open" user_id=usr-11023
+2024-03-15T09:16:05.003Z [ERROR] service=inventory-service host=prod-svc-04.internal msg="Stock reservation failed" sku=SKU-99821 error="db unavailable"
+2024-03-15T09:16:10.001Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: PostgresConnectionPoolExhausted" severity=critical labels='{env="prod", cluster="us-east-1"}' runbook=https://wiki.internal/runbooks/pg-pool
+2024-03-15T09:16:10.445Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: ApiErrorRateHigh" severity=critical value=87.3% threshold=5%
+2024-03-15T09:16:11.002Z [INFO]  service=pagerduty msg="Incident created" incident_id=P-20241832 title="PostgreSQL Pool Exhaustion - prod-db-01" assigned_to=oncall-db-team
+2024-03-15T09:18:30.005Z [INFO]  service=circuit-breaker host=prod-api-01.internal name=postgres-cb msg="Circuit breaker half-open, sending probe request"
+2024-03-15T09:18:30.112Z [ERROR] service=circuit-breaker host=prod-api-01.internal name=postgres-cb msg="Probe failed, circuit remaining OPEN" error="connection pool exhausted"
+2024-03-15T09:20:14.002Z [INFO]  service=oncall-engineer msg="Engineer acknowledged. Investigating prod-db-01 connection pool." engineer=jsmith@company.com
+2024-03-15T09:22:45.881Z [INFO]  service=postgres host=prod-db-01.internal msg="DBA identified idle connections from stale workers" idle_count=89
+2024-03-15T09:23:01.002Z [INFO]  service=postgres host=prod-db-01.internal msg="Executing pg_terminate_backend() for stale connections" terminated=89
+2024-03-15T09:23:02.445Z [INFO]  service=pgbouncer host=prod-db-01.internal msg="Pool utilization dropping" pool=ecommerce_pool queue_depth=0 active=22
+2024-03-15T09:23:30.006Z [INFO]  service=circuit-breaker host=prod-api-01.internal name=postgres-cb msg="Circuit breaker half-open, sending probe request"
+2024-03-15T09:23:30.119Z [INFO]  service=circuit-breaker host=prod-api-01.internal name=postgres-cb msg="Probe succeeded, circuit CLOSED" latency=14ms
+2024-03-15T09:23:30.220Z [INFO]  service=circuit-breaker host=prod-api-02.internal name=postgres-cb msg="Probe succeeded, circuit CLOSED" latency=16ms
+2024-03-15T09:23:31.003Z [INFO]  service=ecommerce-api host=prod-api-01.internal msg="Health check passed" check=database status=HEALTHY latency=14ms
+2024-03-15T09:23:31.115Z [INFO]  service=ecommerce-api host=prod-api-02.internal msg="Health check passed" check=database status=HEALTHY latency=16ms
+2024-03-15T09:23:32.001Z [INFO]  service=load-balancer host=prod-lb-01.internal msg="Backend restored to rotation" backend=prod-api-01.internal:8080
+2024-03-15T09:23:32.112Z [INFO]  service=load-balancer host=prod-lb-01.internal msg="Backend restored to rotation" backend=prod-api-02.internal:8080
+2024-03-15T09:25:00.003Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: PostgresConnectionPoolExhausted" duration=8m50s
+2024-03-15T09:25:00.445Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: ApiErrorRateHigh" duration=8m50s
+2024-03-15T09:30:18.002Z [INFO]  service=oncall-engineer msg="Incident resolved. Root cause: N+1 query loop introduced in deploy v2.3.1 causing connection starvation. Hotfix deployed." incident_id=P-20241832
+2024-03-15T09:30:20.001Z [INFO]  service=ecommerce-api host=prod-api-01.internal pool_size=20 idle=18 active=2 msg="Connection pool healthy"
+2024-03-15T09:30:20.112Z [INFO]  service=ecommerce-api host=prod-api-02.internal pool_size=20 idle=17 active=3 msg="Connection pool healthy"

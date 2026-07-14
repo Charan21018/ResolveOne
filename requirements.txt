@@ -1,0 +1,56 @@
+# =============================================================================
+# SentinelAI – Multi-Agent Incident Intelligence Platform
+# requirements.txt
+#
+# PURPOSE:
+#   Declares all Python package dependencies required to run SentinelAI.
+#   Pin minor versions to ensure reproducible installs across environments
+#   while still allowing patch-level security updates.
+#
+# INSTALL:
+#   pip install -r requirements.txt
+# =============================================================================
+
+# ── Streamlit ────────────────────────────────────────────────────────────────
+# The web application framework used to build the enterprise dashboard UI.
+# Streamlit handles routing, state management (st.session_state), file uploads,
+# widgets, and automatic reruns when the user interacts with the UI.
+streamlit>=1.35.0,<2.0.0
+
+# ── Google Gen AI SDK ─────────────────────────────────────────────────────────
+# Official Python client for the Google Gemini API (via Google AI Studio).
+# This is the current, actively maintained SDK (google.genai).
+# The older google-generativeai package has been deprecated.
+google-genai>=1.0.0
+
+# ── LangGraph ────────────────────────────────────────────────────────────────
+# The agentic orchestration framework used to define the multi-agent workflow
+# as a directed graph. Each AI agent is a LangGraph "node" and state flows
+# between nodes via a shared TypedDict object.
+langgraph>=0.2.0,<1.0.0
+
+# ── LangChain Core ───────────────────────────────────────────────────────────
+# LangGraph depends on langchain-core for base types, messages, and runnables.
+# We include it explicitly to keep versions aligned and avoid resolution issues.
+langchain-core>=0.2.0,<1.0.0
+
+# ── Python dotenv ────────────────────────────────────────────────────────────
+# Loads environment variables from the .env file into os.environ at startup.
+# This keeps secrets (API keys) out of source code while making them available
+# to the application through standard os.getenv() calls.
+python-dotenv>=1.0.0,<2.0.0
+
+# ── Pydantic ─────────────────────────────────────────────────────────────────
+# Used for data validation and structured output modeling. LangGraph and
+# LangChain also use Pydantic internally for type-safe message handling.
+pydantic>=2.0.0,<3.0.0
+
+# ── Typing Extensions ────────────────────────────────────────────────────────
+# Backports newer typing constructs (TypedDict, Annotated, etc.) to Python 3.9+
+# Required by LangGraph's state management internals.
+typing-extensions>=4.8.0
+
+# ── Requests ─────────────────────────────────────────────────────────────────
+# HTTP library used internally by the Google AI SDK and for any future
+# webhook or external API integrations.
+requests>=2.31.0,<3.0.0

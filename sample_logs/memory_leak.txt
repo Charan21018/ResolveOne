@@ -1,0 +1,36 @@
+2024-03-15T06:00:01.441Z [INFO]  service=product-recommendation-svc host=prod-rec-01.internal pid=18821 msg="JVM startup complete" version=java11 heap_initial=2048m heap_max=4096m
+2024-03-15T06:00:02.003Z [INFO]  service=product-recommendation-svc host=prod-rec-01.internal msg="Application started" port=8080 spring_profile=production
+2024-03-15T06:30:15.002Z [INFO]  service=jvm-metrics host=prod-rec-01.internal msg="JVM heap normal" heap_used=1.2GB heap_max=4.0GB heap_pct=30% gc_pause_avg=45ms
+2024-03-15T07:00:10.003Z [INFO]  service=jvm-metrics host=prod-rec-01.internal msg="JVM heap normal" heap_used=1.8GB heap_max=4.0GB heap_pct=45% gc_pause_avg=52ms
+2024-03-15T07:30:08.115Z [WARN]  service=jvm-metrics host=prod-rec-01.internal msg="JVM heap usage elevated" heap_used=2.9GB heap_max=4.0GB heap_pct=72% gc_pause_avg=128ms old_gen_pct=68%
+2024-03-15T07:30:09.003Z [WARN]  service=jvm-metrics host=prod-rec-01.internal msg="GC pause duration increasing" gc_type=G1GC pause_duration=312ms threshold=200ms
+2024-03-15T07:45:00.001Z [WARN]  service=jvm-metrics host=prod-rec-01.internal msg="Old generation heap filling" old_gen_used=2.8GB old_gen_max=3.2GB old_gen_pct=87% gc_pause_avg=489ms
+2024-03-15T07:45:01.225Z [WARN]  service=jvm-metrics host=prod-rec-01.internal msg="Full GC triggered" gc_type=G1GC event=full_gc duration=2341ms heap_before=3.7GB heap_after=2.1GB
+2024-03-15T07:46:00.003Z [WARN]  service=product-recommendation-svc host=prod-rec-01.internal msg="Request latency elevated" p99=4821ms p50=1200ms baseline_p99=280ms baseline_p50=55ms
+2024-03-15T07:46:01.115Z [WARN]  service=monitoring host=prometheus-01.internal msg="ALERT FIRING: JvmHeapUsageHigh" severity=medium host=prod-rec-01.internal heap_pct=87%
+2024-03-15T07:55:00.002Z [WARN]  service=jvm-metrics host=prod-rec-01.internal msg="GC overhead limit approaching" gc_overhead=28% threshold=30% msg="Application spending too much time in GC"
+2024-03-15T07:55:01.334Z [WARN]  service=jvm-metrics host=prod-rec-01.internal msg="Old generation heap critical" old_gen_pct=94% gc_pause_avg=891ms
+2024-03-15T07:58:00.003Z [WARN]  service=jvm-metrics host=prod-rec-01.internal msg="Full GC triggered" gc_type=G1GC event=full_gc duration=5821ms heap_before=3.9GB heap_after=3.6GB msg="GC not reclaiming significant memory - memory leak suspected"
+2024-03-15T08:00:00.001Z [ERROR] service=jvm-metrics host=prod-rec-01.internal msg="Heap near exhaustion" heap_used=3.95GB heap_max=4.0GB heap_pct=99% gc_overhead=41%
+2024-03-15T08:00:01.225Z [ERROR] service=product-recommendation-svc host=prod-rec-01.internal msg="Application threads stalled during GC" paused_threads=182 gc_duration=8891ms
+2024-03-15T08:00:02.003Z [ERROR] service=product-recommendation-svc host=prod-rec-01.internal msg="HTTP request timeout due to GC pause" request_id=req-dd445566 latency=9021ms
+2024-03-15T08:00:02.558Z [ERROR] service=product-recommendation-svc host=prod-rec-01.internal msg="HTTP request timeout due to GC pause" request_id=req-ee556677 latency=9102ms
+2024-03-15T08:00:05.001Z [CRIT]  service=product-recommendation-svc host=prod-rec-01.internal msg="java.lang.OutOfMemoryError: Java heap space" thread=http-nio-8080-exec-12
+2024-03-15T08:00:05.115Z [CRIT]  service=product-recommendation-svc host=prod-rec-01.internal msg="java.lang.OutOfMemoryError: Java heap space" thread=recommendation-engine-worker-3
+2024-03-15T08:00:05.338Z [CRIT]  service=product-recommendation-svc host=prod-rec-01.internal msg="JVM attempting emergency GC. Dumping heap to /var/log/heapdump-20240315-0800.hprof"
+2024-03-15T08:00:06.002Z [CRIT]  service=product-recommendation-svc host=prod-rec-01.internal msg="java.lang.OutOfMemoryError: GC overhead limit exceeded" thread=main
+2024-03-15T08:00:06.225Z [CRIT]  service=kernel host=prod-rec-01.internal msg="Out of memory: Kill process 18821 (java) score 892 or sacrifice child"
+2024-03-15T08:00:06.441Z [CRIT]  service=kernel host=prod-rec-01.internal msg="Killed process 18821 (java) total-vm:5242880kB, anon-rss:4194304kB, file-rss:0kB"
+2024-03-15T08:00:07.003Z [ERROR] service=kubelet host=prod-k8s-node-02.internal msg="Container exited unexpectedly" pod=product-recommendation-svc-6b7c8d-abc01 container=product-recommendation-svc exit_code=137 reason="OOMKilled"
+2024-03-15T08:00:07.558Z [INFO]  service=kubelet host=prod-k8s-node-02.internal msg="Restarting container" pod=product-recommendation-svc-6b7c8d-abc01 restart_count=1
+2024-03-15T08:00:30.003Z [INFO]  service=product-recommendation-svc host=prod-rec-01.internal pid=18990 msg="JVM startup complete" heap_initial=2048m heap_max=4096m
+2024-03-15T08:01:00.115Z [INFO]  service=product-recommendation-svc host=prod-rec-01.internal msg="Application started" port=8080
+2024-03-15T08:01:30.002Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: PodOOMKilled" severity=high pod=product-recommendation-svc-6b7c8d-abc01
+2024-03-15T08:01:30.115Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: JvmHeapUsageHigh" severity=high host=prod-rec-01.internal heap_pct=99%
+2024-03-15T08:01:31.002Z [INFO]  service=pagerduty msg="Incident created" incident_id=P-20241831 title="product-recommendation-svc OOMKilled - Suspected Memory Leak" urgency=high assigned_to=oncall-java-team
+2024-03-15T08:30:00.003Z [WARN]  service=jvm-metrics host=prod-rec-01.internal msg="JVM heap usage elevated again post-restart" heap_pct=71% old_gen_pct=65% gc_pause_avg=142ms msg="Memory leak confirmed - heap growing faster than expected"
+2024-03-15T08:30:01.115Z [INFO]  service=oncall-engineer msg="Heap dump from /var/log/heapdump-20240315-0800.hprof being analyzed. Preliminary: ConcurrentHashMap retaining 1.2GB of recommendation model cache never evicting." engineer=dtran@company.com
+2024-03-15T08:32:00.002Z [INFO]  service=oncall-engineer msg="Fix: increased heap to 8GB as temporary mitigation. Permanent fix: add TTL eviction to model cache map in ticket ENG-4892." engineer=dtran@company.com
+2024-03-15T08:32:05.003Z [INFO]  service=kubectl host=prod-k8s-master-01.internal msg="Pod memory limit updated" pod=product-recommendation-svc-6b7c8d-abc01 memory_limit=8Gi prev=4Gi
+2024-03-15T08:00:20.003Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: PodOOMKilled" duration=31m
+2024-03-15T08:00:20.115Z [INFO]  service=oncall-engineer msg="Incident resolved (temporarily). Root cause: unbounded ConcurrentHashMap used for model caching introduced in v4.0.8. Memory leak grows under load. Temporary fix: increased heap limit. Permanent fix in progress (ENG-4892). Next deploy scheduled 16:00 UTC." incident_id=P-20241831 duration=2h0m20s

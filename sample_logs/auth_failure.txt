@@ -1,0 +1,38 @@
+2024-03-15T11:00:01.002Z [INFO]  service=secrets-manager host=prod-secrets-01.internal msg="Scheduled JWT secret rotation initiated" secret=jwt-signing-key rotation_id=rot-20240315-1100
+2024-03-15T11:00:01.334Z [INFO]  service=secrets-manager host=prod-secrets-01.internal msg="New JWT secret generated and stored in Vault" version=v18 previous_version=v17
+2024-03-15T11:00:02.001Z [INFO]  service=secrets-manager host=prod-secrets-01.internal msg="Notifying services of secret rotation" services=[auth-service, api-gateway, user-service]
+2024-03-15T11:00:02.112Z [WARN]  service=secrets-manager host=prod-secrets-01.internal msg="Secret rotation notification failed for user-service" error="connection refused" host=prod-user-svc-01.internal:8443
+2024-03-15T11:00:02.225Z [INFO]  service=auth-service host=prod-auth-01.internal msg="JWT signing secret reloaded from Vault" version=v18
+2024-03-15T11:00:02.338Z [INFO]  service=api-gateway host=prod-gw-01.internal msg="JWT verification secret reloaded from Vault" version=v18
+2024-03-15T11:00:03.001Z [ERROR] service=secrets-manager host=prod-secrets-01.internal msg="CRITICAL: user-service did not receive new JWT secret. Still using version v17." host=prod-user-svc-01.internal
+2024-03-15T11:00:03.558Z [ERROR] service=user-service host=prod-user-svc-01.internal msg="JWT verification failed" error="signature is invalid" token_kid=v17 expected_kid=v18 user_id=usr-20013 endpoint=GET /api/v1/profile
+2024-03-15T11:00:03.671Z [ERROR] service=user-service host=prod-user-svc-01.internal msg="JWT verification failed" error="signature is invalid" token_kid=v17 expected_kid=v18 user_id=usr-88122 endpoint=POST /api/v1/orders
+2024-03-15T11:00:03.784Z [ERROR] service=user-service host=prod-user-svc-02.internal msg="JWT verification failed" error="signature is invalid" token_kid=v17 expected_kid=v18 user_id=usr-40218 endpoint=GET /api/v1/cart
+2024-03-15T11:00:04.002Z [ERROR] service=api-gateway host=prod-gw-01.internal msg="Returning 401 Unauthorized" request_id=req-9a0b1c2d user_id=usr-20013 reason="JWT invalid"
+2024-03-15T11:00:04.115Z [ERROR] service=api-gateway host=prod-gw-01.internal msg="Returning 401 Unauthorized" request_id=req-8b9c0d1e user_id=usr-88122 reason="JWT invalid"
+2024-03-15T11:00:04.228Z [ERROR] service=api-gateway host=prod-gw-01.internal msg="Returning 401 Unauthorized" request_id=req-7c8d9e0f user_id=usr-40218 reason="JWT invalid"
+2024-03-15T11:00:05.003Z [WARN]  service=auth-service host=prod-auth-01.internal msg="Token refresh requests surging" rps=412 baseline=15
+2024-03-15T11:00:05.441Z [ERROR] service=auth-service host=prod-auth-01.internal msg="Refresh token exchange failed" error="old token unverifiable - cannot issue new token" user_id=usr-20013
+2024-03-15T11:00:05.554Z [ERROR] service=auth-service host=prod-auth-01.internal msg="Forced user logout event" user_id=usr-20013 reason="token refresh impossible"
+2024-03-15T11:00:05.667Z [ERROR] service=auth-service host=prod-auth-01.internal msg="Forced user logout event" user_id=usr-88122 reason="token refresh impossible"
+2024-03-15T11:00:06.001Z [ERROR] service=auth-service host=prod-auth-01.internal msg="Forced user logout event" user_id=usr-40218 reason="token refresh impossible"
+2024-03-15T11:00:08.002Z [CRIT]  service=api-gateway host=prod-gw-01.internal msg="401 error rate 100%" affected_endpoints=[/api/v1/profile, /api/v1/orders, /api/v1/cart, /api/v1/payment] requests_rejected=1429
+2024-03-15T11:00:10.003Z [WARN]  service=auth-service host=prod-auth-01.internal msg="Rate limiting triggered due to retry storm" limit=500rps current=2841rps source_ips=[10.0.0.0/8]
+2024-03-15T11:00:10.115Z [WARN]  service=auth-service host=prod-auth-02.internal msg="Rate limiting triggered due to retry storm" limit=500rps current=3102rps source_ips=[10.0.0.0/8]
+2024-03-15T11:00:10.338Z [ERROR] service=auth-service host=prod-auth-01.internal msg="Returning 429 Too Many Requests" client=10.0.1.20 retry_after=60s
+2024-03-15T11:00:10.451Z [ERROR] service=auth-service host=prod-auth-02.internal msg="Returning 429 Too Many Requests" client=10.0.1.21 retry_after=60s
+2024-03-15T11:00:11.002Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: Auth401RateCritical" severity=critical value=100% threshold=1%
+2024-03-15T11:00:11.334Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: AuthServiceRateLimitActive" severity=high
+2024-03-15T11:00:12.001Z [INFO]  service=pagerduty msg="Incident created" incident_id=P-20241855 title="100% Authentication Failure - JWT Secret Mismatch" urgency=high assigned_to=oncall-security-team
+2024-03-15T11:02:44.003Z [INFO]  service=oncall-engineer msg="Engineer acknowledged. Investigating JWT failures. Checking Vault secret versions." engineer=cchen@company.com
+2024-03-15T11:03:15.441Z [INFO]  service=oncall-engineer msg="Root cause identified: user-service on prod-user-svc-01 and prod-user-svc-02 did not receive rotation webhook due to TLS cert mismatch on webhook endpoint."
+2024-03-15T11:04:01.002Z [INFO]  service=user-service host=prod-user-svc-01.internal msg="Manual secret reload triggered via admin API" operator=cchen@company.com
+2024-03-15T11:04:01.225Z [INFO]  service=user-service host=prod-user-svc-01.internal msg="JWT verification secret reloaded from Vault" version=v18
+2024-03-15T11:04:01.338Z [INFO]  service=user-service host=prod-user-svc-02.internal msg="JWT verification secret reloaded from Vault" version=v18
+2024-03-15T11:04:02.001Z [INFO]  service=user-service host=prod-user-svc-01.internal msg="JWT verification passing" token_kid=v18 error_rate=0%
+2024-03-15T11:04:02.115Z [INFO]  service=api-gateway host=prod-gw-01.internal msg="401 error rate returning to normal" rate=0.3%
+2024-03-15T11:04:05.003Z [INFO]  service=auth-service host=prod-auth-01.internal msg="Rate limit lifted" reason="traffic normalizing" current_rps=18
+2024-03-15T11:05:00.001Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: Auth401RateCritical" duration=4m49s
+2024-03-15T11:05:00.112Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: AuthServiceRateLimitActive" duration=4m50s
+2024-03-15T11:15:10.002Z [INFO]  service=oncall-engineer msg="Incident resolved. Root cause: JWT secret rotation webhook failed to deliver to user-service due to expired TLS certificate on its webhook listener. Fix: renewed cert, tested webhook delivery, updated rotation runbook to include verification step." incident_id=P-20241855 duration=15m10s
+2024-03-15T11:15:12.004Z [INFO]  service=auth-service host=prod-auth-01.internal msg="All authentication metrics nominal" error_rate=0.08% rps=18

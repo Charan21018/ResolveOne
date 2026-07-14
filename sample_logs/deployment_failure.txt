@@ -1,0 +1,36 @@
+2024-03-15T13:00:00.001Z [INFO]  service=ci-cd host=jenkins-01.internal msg="Deployment pipeline triggered" app=product-service version=v3.2.1 image=registry.internal/product-service:v3.2.1 target=prod namespace=ecommerce
+2024-03-15T13:00:01.220Z [INFO]  service=ci-cd host=jenkins-01.internal msg="Image pull verified" image=registry.internal/product-service:v3.2.1 digest=sha256:aef9b2...
+2024-03-15T13:00:02.003Z [INFO]  service=kubectl host=prod-k8s-master-01.internal msg="Rolling update initiated" deployment=product-service replicas=6 strategy=RollingUpdate maxSurge=2 maxUnavailable=1
+2024-03-15T13:00:05.112Z [INFO]  service=kubectl host=prod-k8s-master-01.internal msg="New pod scheduled" pod=product-service-7d9f8b-xk2pl node=prod-k8s-node-03.internal image=registry.internal/product-service:v3.2.1-SNAPSHOT
+2024-03-15T13:00:05.334Z [WARN]  service=kubectl host=prod-k8s-master-01.internal msg="Image tag mismatch detected in spec" expected=v3.2.1 found=v3.2.1-SNAPSHOT reason="deployment YAML not updated before merge"
+2024-03-15T13:00:08.441Z [ERROR] service=kubelet host=prod-k8s-node-03.internal msg="Failed to pull image" image=registry.internal/product-service:v3.2.1-SNAPSHOT error="not found" pod=product-service-7d9f8b-xk2pl
+2024-03-15T13:00:08.558Z [WARN]  service=kubectl host=prod-k8s-master-01.internal event="BackOff" pod=product-service-7d9f8b-xk2pl msg="Back-off pulling image"
+2024-03-15T13:00:09.001Z [ERROR] service=kubelet host=prod-k8s-node-03.internal msg="Container failed to start" pod=product-service-7d9f8b-xk2pl container=product-service exit_code=1 reason="ImagePullBackOff"
+2024-03-15T13:00:09.115Z [INFO]  service=kubectl host=prod-k8s-master-01.internal msg="New pod scheduled" pod=product-service-7d9f8b-mn8qr node=prod-k8s-node-04.internal image=registry.internal/product-service:v3.2.1-SNAPSHOT
+2024-03-15T13:00:12.002Z [ERROR] service=kubelet host=prod-k8s-node-04.internal msg="Failed to pull image" image=registry.internal/product-service:v3.2.1-SNAPSHOT error="not found" pod=product-service-7d9f8b-mn8qr
+2024-03-15T13:00:12.225Z [ERROR] service=kubelet host=prod-k8s-node-04.internal msg="Container failed to start" pod=product-service-7d9f8b-mn8qr container=product-service exit_code=1 reason="ImagePullBackOff"
+2024-03-15T13:00:30.003Z [ERROR] service=kubectl host=prod-k8s-master-01.internal pod=product-service-7d9f8b-xk2pl msg="Readiness probe failing" probe=HTTP path=/healthz port=8080 error="Get http://10.0.4.21:8080/healthz: dial tcp 10.0.4.21:8080: connect: connection refused"
+2024-03-15T13:00:30.116Z [ERROR] service=kubectl host=prod-k8s-master-01.internal pod=product-service-7d9f8b-mn8qr msg="Readiness probe failing" probe=HTTP path=/healthz port=8080 error="Get http://10.0.4.22:8080/healthz: dial tcp 10.0.4.22:8080: connect: connection refused"
+2024-03-15T13:00:35.004Z [WARN]  service=kubectl host=prod-k8s-master-01.internal pod=product-service-7d9f8b-xk2pl msg="CrashLoopBackOff detected" restart_count=1 reason="OOMKilled/ContainerCannotRun"
+2024-03-15T13:00:35.225Z [WARN]  service=kubectl host=prod-k8s-master-01.internal pod=product-service-7d9f8b-mn8qr msg="CrashLoopBackOff detected" restart_count=1 reason="OOMKilled/ContainerCannotRun"
+2024-03-15T13:01:00.001Z [ERROR] service=kubectl host=prod-k8s-master-01.internal pod=product-service-7d9f8b-xk2pl msg="CrashLoopBackOff" restart_count=3 last_exit_code=1 last_restart_at=2024-03-15T13:00:58Z
+2024-03-15T13:01:00.115Z [ERROR] service=kubectl host=prod-k8s-master-01.internal pod=product-service-7d9f8b-mn8qr msg="CrashLoopBackOff" restart_count=3 last_exit_code=1 last_restart_at=2024-03-15T13:00:59Z
+2024-03-15T13:01:02.003Z [ERROR] service=kubectl host=prod-k8s-master-01.internal msg="Rollout stalled - new pods not becoming Ready" deployment=product-service available_replicas=6 ready_replicas=6 updated_replicas=0
+2024-03-15T13:01:05.441Z [WARN]  service=kubectl host=prod-k8s-master-01.internal msg="Rollout progress deadline exceeded" deployment=product-service progress_deadline=600s elapsed=65s
+2024-03-15T13:03:00.002Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: PodCrashLooping" severity=high pod=product-service-7d9f8b-xk2pl namespace=ecommerce restart_count=5
+2024-03-15T13:03:00.115Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: DeploymentRolloutStalled" severity=high deployment=product-service
+2024-03-15T13:03:01.003Z [INFO]  service=pagerduty msg="Incident created" incident_id=P-20241872 title="product-service CrashLoopBackOff - Deployment Stalled" assigned_to=oncall-platform-team
+2024-03-15T13:04:10.002Z [WARN]  service=kubectl host=prod-k8s-master-01.internal msg="Rollout automatically paused by deployment controller" deployment=product-service reason="pods not healthy after 4 minutes"
+2024-03-15T13:04:10.115Z [INFO]  service=kubectl host=prod-k8s-master-01.internal msg="Old replica set still serving traffic" replicaset=product-service-5a8c7d replicas=6 status=healthy
+2024-03-15T13:05:22.004Z [INFO]  service=oncall-engineer msg="Engineer acknowledged. Identified wrong image tag in deployment manifest." engineer=prao@company.com
+2024-03-15T13:05:30.001Z [INFO]  service=kubectl host=prod-k8s-master-01.internal msg="Rollback triggered by operator" deployment=product-service target_revision=prev operator=prao@company.com
+2024-03-15T13:05:30.225Z [INFO]  service=kubectl host=prod-k8s-master-01.internal msg="Scaling down new ReplicaSet" replicaset=product-service-7d9f8b replicas=0
+2024-03-15T13:05:31.003Z [INFO]  service=kubectl host=prod-k8s-master-01.internal msg="Rollback complete" deployment=product-service revision=12 image=registry.internal/product-service:v3.2.0
+2024-03-15T13:05:32.114Z [INFO]  service=kubelet host=prod-k8s-node-03.internal msg="CrashLoopBackOff pods terminated" pod=product-service-7d9f8b-xk2pl
+2024-03-15T13:05:32.227Z [INFO]  service=kubelet host=prod-k8s-node-04.internal msg="CrashLoopBackOff pods terminated" pod=product-service-7d9f8b-mn8qr
+2024-03-15T13:05:45.003Z [INFO]  service=kubectl host=prod-k8s-master-01.internal msg="All pods healthy post-rollback" deployment=product-service available=6 ready=6
+2024-03-15T13:06:00.001Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: PodCrashLooping" duration=3m0s
+2024-03-15T13:06:00.115Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: DeploymentRolloutStalled" duration=3m0s
+2024-03-15T13:25:08.002Z [INFO]  service=ci-cd host=jenkins-01.internal msg="Pipeline re-triggered with correct image tag" app=product-service version=v3.2.1 image=registry.internal/product-service:v3.2.1 target=prod
+2024-03-15T13:25:30.003Z [INFO]  service=kubectl host=prod-k8s-master-01.internal msg="Rolling update succeeded" deployment=product-service replicas=6 strategy=RollingUpdate new_image=registry.internal/product-service:v3.2.1
+2024-03-15T13:25:30.115Z [INFO]  service=oncall-engineer msg="Incident resolved. Root cause: deployment YAML had SNAPSHOT tag leftover from dev branch merge. Fix: corrected image tag, redeployed. Added pre-deploy image existence check to pipeline." incident_id=P-20241872 duration=25m30s

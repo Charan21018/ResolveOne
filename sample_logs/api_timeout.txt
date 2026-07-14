@@ -1,0 +1,40 @@
+2024-03-15T15:00:00.112Z [INFO]  service=checkout-service host=prod-checkout-01.internal msg="Payment gateway healthy" gateway=stripe latency=231ms circuit_state=CLOSED
+2024-03-15T15:00:00.224Z [INFO]  service=checkout-service host=prod-checkout-02.internal msg="Payment gateway healthy" gateway=stripe latency=245ms circuit_state=CLOSED
+2024-03-15T15:05:12.003Z [WARN]  service=checkout-service host=prod-checkout-01.internal msg="Payment gateway latency elevated" gateway=stripe latency=1823ms threshold=1000ms request_id=req-aa112233
+2024-03-15T15:05:13.441Z [WARN]  service=checkout-service host=prod-checkout-02.internal msg="Payment gateway latency elevated" gateway=stripe latency=2001ms threshold=1000ms request_id=req-bb223344
+2024-03-15T15:05:14.882Z [ERROR] service=checkout-service host=prod-checkout-01.internal msg="HTTP timeout to payment gateway" gateway=https://api.stripe.com/v1/charges timeout=5000ms request_id=req-aa112233 order_id=ORD-991021
+2024-03-15T15:05:15.003Z [ERROR] service=checkout-service host=prod-checkout-02.internal msg="HTTP timeout to payment gateway" gateway=https://api.stripe.com/v1/charges timeout=5000ms request_id=req-bb223344 order_id=ORD-991022
+2024-03-15T15:05:15.115Z [WARN]  service=checkout-service host=prod-checkout-01.internal msg="Retrying payment request" attempt=1/3 backoff=500ms request_id=req-aa112233
+2024-03-15T15:05:15.558Z [ERROR] service=checkout-service host=prod-checkout-01.internal msg="Retry failed - HTTP timeout" attempt=1/3 request_id=req-aa112233 latency=5002ms
+2024-03-15T15:05:16.003Z [WARN]  service=checkout-service host=prod-checkout-01.internal msg="Retrying payment request" attempt=2/3 backoff=1000ms request_id=req-aa112233
+2024-03-15T15:05:17.115Z [ERROR] service=checkout-service host=prod-checkout-01.internal msg="Retry failed - HTTP timeout" attempt=2/3 request_id=req-aa112233 latency=5001ms
+2024-03-15T15:05:18.003Z [WARN]  service=checkout-service host=prod-checkout-01.internal msg="Retrying payment request" attempt=3/3 backoff=2000ms request_id=req-aa112233
+2024-03-15T15:05:20.115Z [ERROR] service=checkout-service host=prod-checkout-01.internal msg="All retry attempts exhausted" request_id=req-aa112233 order_id=ORD-991021 status=CHECKOUT_FAILED
+2024-03-15T15:05:22.003Z [WARN]  service=circuit-breaker host=prod-checkout-01.internal name=stripe-cb failure_count=8 threshold=5 state=CLOSED msg="Approaching failure threshold"
+2024-03-15T15:05:24.441Z [ERROR] service=checkout-service host=prod-checkout-01.internal msg="HTTP timeout to payment gateway" gateway=https://api.stripe.com/v1/charges timeout=5000ms request_id=req-cc334455 order_id=ORD-991023
+2024-03-15T15:05:25.002Z [CRIT]  service=circuit-breaker host=prod-checkout-01.internal name=stripe-cb failure_count=11 threshold=5 state=CLOSED→OPEN msg="Circuit breaker OPEN. Rejecting payment calls."
+2024-03-15T15:05:25.115Z [CRIT]  service=circuit-breaker host=prod-checkout-02.internal name=stripe-cb failure_count=9 threshold=5 state=CLOSED→OPEN msg="Circuit breaker OPEN. Rejecting payment calls."
+2024-03-15T15:05:25.338Z [ERROR] service=checkout-service host=prod-checkout-01.internal msg="Payment rejected by circuit breaker" order_id=ORD-991024 user_id=usr-50012 reason="circuit open"
+2024-03-15T15:05:25.451Z [ERROR] service=checkout-service host=prod-checkout-02.internal msg="Payment rejected by circuit breaker" order_id=ORD-991025 user_id=usr-60034 reason="circuit open"
+2024-03-15T15:05:26.001Z [WARN]  service=queue host=prod-rmq-01.internal msg="Payment retry queue depth increasing" queue=payment.retry depth=142 consumer_lag=87
+2024-03-15T15:05:28.003Z [WARN]  service=queue host=prod-rmq-01.internal msg="Payment retry queue depth increasing" queue=payment.retry depth=389 consumer_lag=312
+2024-03-15T15:05:35.002Z [ERROR] service=queue host=prod-rmq-01.internal msg="Messages exceeding max retry count, moving to DLQ" queue=payment.retry dlq=payment.dead_letter count=23
+2024-03-15T15:06:00.001Z [ERROR] service=queue host=prod-rmq-01.internal msg="DLQ depth increasing" queue=payment.dead_letter depth=89
+2024-03-15T15:07:30.003Z [ERROR] service=queue host=prod-rmq-01.internal msg="DLQ depth increasing" queue=payment.dead_letter depth=412
+2024-03-15T15:10:00.002Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: PaymentGatewayCircuitOpen" severity=critical gateway=stripe duration=5m
+2024-03-15T15:10:00.115Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: CheckoutFailureRateHigh" severity=critical value=98.1% threshold=5%
+2024-03-15T15:10:00.228Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: DLQDepthHigh" severity=high queue=payment.dead_letter depth=412
+2024-03-15T15:10:01.003Z [INFO]  service=pagerduty msg="Incident created" incident_id=P-20241918 title="Payment Gateway Timeout Cascade - Stripe API Unreachable" urgency=critical assigned_to=oncall-payments-team
+2024-03-15T15:25:00.002Z [INFO]  service=circuit-breaker host=prod-checkout-01.internal name=stripe-cb msg="Transitioning to HALF-OPEN state, probing gateway" state=OPEN→HALF-OPEN
+2024-03-15T15:25:00.338Z [ERROR] service=circuit-breaker host=prod-checkout-01.internal name=stripe-cb msg="Probe failed, circuit returning to OPEN" error="timeout after 5000ms" state=HALF-OPEN→OPEN
+2024-03-15T15:25:05.002Z [INFO]  service=oncall-engineer msg="Engineer engaged. Confirmed Stripe status page shows ongoing incident: https://status.stripe.com incident=INC-2024-039" engineer=mwilliams@company.com
+2024-03-15T15:30:00.003Z [INFO]  service=circuit-breaker host=prod-checkout-01.internal name=stripe-cb msg="Transitioning to HALF-OPEN state, probing gateway" state=OPEN→HALF-OPEN
+2024-03-15T15:30:00.225Z [INFO]  service=circuit-breaker host=prod-checkout-01.internal name=stripe-cb msg="Probe succeeded, circuit CLOSED" latency=302ms state=HALF-OPEN→CLOSED
+2024-03-15T15:30:00.338Z [INFO]  service=circuit-breaker host=prod-checkout-02.internal name=stripe-cb msg="Probe succeeded, circuit CLOSED" latency=318ms state=HALF-OPEN→CLOSED
+2024-03-15T15:30:01.002Z [INFO]  service=checkout-service host=prod-checkout-01.internal msg="Payment gateway restored" latency=302ms circuit_state=CLOSED
+2024-03-15T15:30:05.003Z [INFO]  service=queue host=prod-rmq-01.internal msg="Retry queue processing resumed" queue=payment.retry depth=831 consumer_lag=0
+2024-03-15T15:32:10.004Z [INFO]  service=queue host=prod-rmq-01.internal msg="Retry queue draining" queue=payment.retry depth=204
+2024-03-15T15:35:00.001Z [INFO]  service=queue host=prod-rmq-01.internal msg="Retry queue drained" queue=payment.retry depth=0
+2024-03-15T15:35:00.115Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: PaymentGatewayCircuitOpen" duration=25m
+2024-03-15T15:35:00.228Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: CheckoutFailureRateHigh" duration=25m
+2024-03-15T15:45:08.002Z [INFO]  service=oncall-engineer msg="Incident resolved. Root cause: Stripe API degradation on their end (INC-2024-039). Circuit breaker and retry queue contained blast radius. DLQ items reviewed: 412 failed payments, 389 successfully retried post-recovery. 23 require manual customer outreach." incident_id=P-20241918 duration=45m8s

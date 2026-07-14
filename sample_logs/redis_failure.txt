@@ -1,0 +1,43 @@
+2024-03-15T14:00:05.112Z [INFO]  service=auth-service host=prod-auth-01.internal pid=9821 msg="Redis connection healthy" redis=redis://prod-redis-01.internal:6379 latency=1ms
+2024-03-15T14:00:05.220Z [INFO]  service=auth-service host=prod-auth-02.internal pid=9934 msg="Redis connection healthy" redis=redis://prod-redis-01.internal:6379 latency=1ms
+2024-03-15T14:07:31.441Z [WARN]  service=auth-service host=prod-auth-01.internal msg="Redis latency spike detected" latency=142ms threshold=50ms
+2024-03-15T14:07:32.003Z [WARN]  service=auth-service host=prod-auth-02.internal msg="Redis latency spike detected" latency=188ms threshold=50ms
+2024-03-15T14:07:33.887Z [ERROR] service=auth-service host=prod-auth-01.internal msg="Redis connection error" error="EOF" redis=redis://prod-redis-01.internal:6379 attempt=1
+2024-03-15T14:07:33.994Z [ERROR] service=auth-service host=prod-auth-02.internal msg="Redis connection error" error="EOF" redis=redis://prod-redis-01.internal:6379 attempt=1
+2024-03-15T14:07:34.101Z [CRIT]  service=redis host=prod-redis-01.internal msg="Redis primary node process died" signal=SIGSEGV pid=4401 uptime=1209600s
+2024-03-15T14:07:34.225Z [ERROR] service=redis-sentinel host=prod-redis-sentinel-01.internal msg="Primary node unreachable" master=prod-redis-01.internal:6379 down_since=0.1s
+2024-03-15T14:07:34.331Z [ERROR] service=redis-sentinel host=prod-redis-sentinel-02.internal msg="Primary node unreachable" master=prod-redis-01.internal:6379 down_since=0.1s
+2024-03-15T14:07:34.450Z [WARN]  service=redis-sentinel host=prod-redis-sentinel-01.internal msg="Initiating failover vote" quorum_needed=2 votes=0
+2024-03-15T14:07:34.558Z [ERROR] service=auth-service host=prod-auth-01.internal msg="Session lookup failed" error="READONLY You can't write against a read only replica." session_id=sess-ac8b1293 user_id=usr-70012
+2024-03-15T14:07:34.661Z [ERROR] service=auth-service host=prod-auth-01.internal msg="Session lookup failed" error="READONLY You can't write against a read only replica." session_id=sess-bc9c2384 user_id=usr-48821
+2024-03-15T14:07:35.003Z [ERROR] service=auth-service host=prod-auth-01.internal msg="Session invalidation event" reason="cannot reach primary Redis" affected_sessions=1849 action=forced_logout
+2024-03-15T14:07:35.224Z [ERROR] service=auth-service host=prod-auth-02.internal msg="Session invalidation event" reason="cannot reach primary Redis" affected_sessions=2103 action=forced_logout
+2024-03-15T14:07:35.441Z [WARN]  service=auth-service host=prod-auth-01.internal msg="Falling back to PostgreSQL for session validation" fallback=postgres://prod-db-01.internal:5432/auth
+2024-03-15T14:07:35.552Z [WARN]  service=auth-service host=prod-auth-02.internal msg="Falling back to PostgreSQL for session validation" fallback=postgres://prod-db-01.internal:5432/auth
+2024-03-15T14:07:36.001Z [INFO]  service=redis-sentinel host=prod-redis-sentinel-01.internal msg="Failover elected" new_master=prod-redis-02.internal:6379 epoch=14
+2024-03-15T14:07:36.110Z [INFO]  service=redis-sentinel host=prod-redis-sentinel-01.internal msg="Promoting replica to master" replica=prod-redis-02.internal:6379
+2024-03-15T14:07:36.882Z [WARN]  service=postgres host=prod-db-01.internal msg="Sudden connection surge detected" connections=148 baseline=22 msg="Possible cache stampede"
+2024-03-15T14:07:37.003Z [WARN]  service=postgres host=prod-db-01.internal msg="Query rate spike" qps=3841 baseline=210 tables=sessions,users
+2024-03-15T14:07:37.554Z [ERROR] service=postgres host=prod-db-01.internal msg="Query queue depth high" queued=892 running=200 msg="DB overloaded by cache miss flood"
+2024-03-15T14:07:38.112Z [ERROR] service=auth-service host=prod-auth-01.internal msg="DB session lookup timeout" latency=8221ms user_id=usr-70012 error="context deadline exceeded"
+2024-03-15T14:07:38.335Z [ERROR] service=auth-service host=prod-auth-01.internal msg="DB session lookup timeout" latency=8445ms user_id=usr-48821 error="context deadline exceeded"
+2024-03-15T14:07:39.001Z [ERROR] service=auth-service host=prod-auth-02.internal msg="DB session lookup timeout" latency=9102ms user_id=usr-33091 error="context deadline exceeded"
+2024-03-15T14:07:40.441Z [CRIT]  service=redis host=prod-redis-02.internal msg="OOM condition on replica (now promoted master)" used_memory=7.9GB maxmemory=8GB evicted_keys=12038 policy=allkeys-lru
+2024-03-15T14:07:40.559Z [ERROR] service=redis host=prod-redis-02.internal msg="Out of memory. Cannot allocate" bytes_requested=4096 used_memory=8.0GB maxmemory=8GB
+2024-03-15T14:07:41.002Z [ERROR] service=redis host=prod-redis-02.internal msg="OOM: Out of memory when trying to allocate 4294967296 bytes" action=evicting_keys
+2024-03-15T14:07:41.221Z [ERROR] service=auth-service host=prod-auth-01.internal msg="Cache write failed on new primary" error="OOM command not allowed when used memory > maxmemory" key=sess-ac8b1293
+2024-03-15T14:07:42.003Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: RedisNodeDown" severity=critical node=prod-redis-01.internal
+2024-03-15T14:07:42.115Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: AuthServiceErrorRateHigh" severity=high value=94.2% threshold=5%
+2024-03-15T14:07:42.338Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: PostgresConnectionsHigh" severity=high current=198 max=200
+2024-03-15T14:07:43.001Z [INFO]  service=pagerduty msg="Incident created" incident_id=P-20241901 title="Redis Primary Crash + Auth Service Degraded" assigned_to=oncall-platform-team
+2024-03-15T14:09:14.003Z [INFO]  service=redis-sentinel host=prod-redis-sentinel-01.internal msg="Failover complete" new_master=prod-redis-02.internal:6379 duration=98s
+2024-03-15T14:09:15.112Z [INFO]  service=auth-service host=prod-auth-01.internal msg="Reconnected to new Redis primary" redis=redis://prod-redis-02.internal:6379 latency=2ms
+2024-03-15T14:09:15.224Z [INFO]  service=auth-service host=prod-auth-02.internal msg="Reconnected to new Redis primary" redis=redis://prod-redis-02.internal:6379 latency=3ms
+2024-03-15T14:10:22.441Z [INFO]  service=oncall-engineer msg="Engineer acknowledged. Investigating Redis OOM on prod-redis-02." engineer=alopez@company.com
+2024-03-15T14:12:45.002Z [INFO]  service=redis host=prod-redis-02.internal msg="maxmemory increased to 12GB. OOM condition resolved." prev_maxmemory=8GB new_maxmemory=12GB
+2024-03-15T14:13:01.110Z [INFO]  service=auth-service host=prod-auth-01.internal msg="Cache writes succeeding on new Redis primary" error_rate=0%
+2024-03-15T14:13:30.003Z [INFO]  service=postgres host=prod-db-01.internal msg="Connection count normalizing" connections=41 baseline=22
+2024-03-15T14:15:00.001Z [INFO]  service=auth-service host=prod-auth-01.internal msg="Session error rate returning to normal" error_rate=0.2% baseline=0.1%
+2024-03-15T14:20:10.003Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: AuthServiceErrorRateHigh" duration=12m28s
+2024-03-15T14:20:10.115Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: PostgresConnectionsHigh" duration=12m28s
+2024-03-15T14:27:05.002Z [INFO]  service=oncall-engineer msg="Incident resolved. Root cause: Redis primary SIGSEGV due to known bug in Redis 7.0.11 (CVE-2024-31449). Replica OOM due to under-provisioned maxmemory. Actions: upgraded Redis, increased memory limits, restarted prod-redis-01 as new replica." incident_id=P-20241901

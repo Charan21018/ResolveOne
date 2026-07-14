@@ -1,0 +1,50 @@
+Mar 15 07:00:01 prod-db-01 systemd[1]: postgresql.service: Starting PostgreSQL database server
+Mar 15 07:00:02 prod-db-01 postgres[1201]: [1-1] LOG:  starting PostgreSQL 15.2 on x86_64-pc-linux-gnu
+Mar 15 07:00:03 prod-db-01 postgres[1201]: [2-1] LOG:  database system is ready to accept connections
+Mar 15 07:00:05 prod-db-01 cron[1301]: disk-monitor: Disk usage /var/lib/postgresql/data: 74% used (740GB/1TB)
+Mar 15 08:00:05 prod-db-01 cron[1301]: disk-monitor: Disk usage /var/lib/postgresql/data: 76% used (760GB/1TB)
+Mar 15 09:00:05 prod-db-01 cron[1301]: disk-monitor: Disk usage /var/lib/postgresql/data: 79% used (790GB/1TB)
+Mar 15 09:30:00 prod-db-01 postgres[1201]: [101-1] LOG:  checkpoint complete: wrote 28492 buffers (5.4%); 0 WAL file(s) added, 0 removed, 12 recycled
+Mar 15 09:45:00 prod-db-01 cron[1301]: disk-monitor: WARNING: Disk usage /var/lib/postgresql/data: 81% used (810GB/1TB) THRESHOLD_EXCEEDED=80%
+Mar 15 09:45:01 prod-db-01 alertmanager[2201]: ALERT: DiskUsageWarning host=prod-db-01.internal mount=/var/lib/postgresql/data used_pct=81% severity=warning
+Mar 15 09:46:00 prod-db-01 prometheus-node-exporter[2301]: node_filesystem_avail_bytes{mountpoint="/var/lib/postgresql/data"} 1.90e+11
+Mar 15 10:00:01 prod-db-01 postgres[1201]: [201-1] LOG:  WAL archiving failed for file 000000010000001A00000092, command exited with 1
+Mar 15 10:00:01 prod-db-01 postgres[1201]: [202-1] LOG:  WAL archiving failing for 000000010000001A00000093: archive_command exited with status 1
+Mar 15 10:00:02 prod-db-01 postgres[1201]: [203-1] WARNING:  WAL archive directory /mnt/wal-archive is unreachable, WAL segments accumulating locally
+Mar 15 10:00:05 prod-db-01 cron[1301]: disk-monitor: WARNING: Disk usage /var/lib/postgresql/data: 83% used (830GB/1TB)
+Mar 15 10:30:01 prod-db-01 postgres[1201]: [301-1] LOG:  WAL archiving failed for file 000000010000001A000000B1
+Mar 15 10:30:02 prod-db-01 postgres[1201]: [302-1] WARNING:  archive_cleanup_command not configured, WAL segments not being cleaned up
+Mar 15 10:45:00 prod-db-01 cron[1301]: disk-monitor: CRITICAL: Disk usage /var/lib/postgresql/data: 91% used (910GB/1TB) THRESHOLD_EXCEEDED=90%
+Mar 15 10:45:01 prod-db-01 alertmanager[2201]: ALERT: DiskUsageCritical host=prod-db-01.internal mount=/var/lib/postgresql/data used_pct=91% severity=high
+Mar 15 10:45:02 prod-db-01 postgres[2401]: [401-1] WARNING: replication lag on standby prod-db-02.internal increasing. lag=4m12s threshold=1m
+Mar 15 10:45:03 prod-db-01 postgres[2401]: [402-1] WARNING: replication lag on standby prod-db-02.internal: 8m45s. WAL sender may be unable to keep up.
+Mar 15 10:45:04 prod-db-01 pagerduty[2501]: Incident P-20241820 created: "Database Server Disk Usage Critical 91%" assigned_to=oncall-dba-team
+Mar 15 10:45:10 prod-db-01 cron[1301]: disk-monitor: CRITICAL: Disk usage /var/lib/postgresql/data: 92% used (920GB/1TB)
+Mar 15 11:00:00 prod-db-01 cron[1301]: disk-monitor: CRITICAL: Disk usage /var/lib/postgresql/data: 95% used (950GB/1TB) THRESHOLD_EXCEEDED=95%
+Mar 15 11:00:01 prod-db-01 alertmanager[2201]: ALERT: DiskUsageEmergency host=prod-db-01.internal used_pct=95% severity=critical runbook=https://wiki.internal/runbooks/disk-full
+Mar 15 11:00:02 prod-db-01 postgres[2401]: [501-1] ERROR: replication slot pg_basebackup_replica_01 requires WAL files that are no longer available. Standby disconnected.
+Mar 15 11:00:03 prod-db-01 postgres[2401]: [502-1] LOG:  standby prod-db-02.internal disconnected: lag=31m22s could not keep up with WAL generation
+Mar 15 11:10:00 prod-db-01 postgres[1201]: [601-1] ERROR:  could not write to file "pg_wal/000000010000001A000000F2": No space left on device
+Mar 15 11:10:00 prod-db-01 postgres[1201]: [602-1] PANIC:  could not write to file "pg_wal/000000010000001A000000F2": No space left on device
+Mar 15 11:10:01 prod-db-01 postgres[1201]: [603-1] LOG:  database system is shut down due to unrecoverable disk condition
+Mar 15 11:10:01 prod-db-01 postgres[1201]: [604-1] FATAL: pre-existing shared memory block is still in use
+Mar 15 11:10:02 prod-db-01 ecommerce-api[3401]: [ERROR] Database write failed: pq: could not connect to server: Connection refused host=prod-db-01.internal:5432
+Mar 15 11:10:02 prod-db-01 ecommerce-api[3401]: [ERROR] Transaction aborted: order_id=ORD-992041 user_id=usr-20091 reason="DB unreachable"
+Mar 15 11:10:03 prod-db-01 ecommerce-api[3401]: [ERROR] Transaction aborted: order_id=ORD-992042 user_id=usr-30012 reason="DB unreachable"
+Mar 15 11:10:04 prod-db-01 alertmanager[2201]: ALERT: PostgreSQLDown host=prod-db-01.internal severity=critical
+Mar 15 11:10:05 prod-db-01 cron[1301]: disk-monitor: EMERGENCY: Disk usage /var/lib/postgresql/data: 100% used (1000GB/1TB). DISK FULL.
+Mar 15 11:10:10 prod-db-01 kernel[0]: EXT4-fs error (device sdb1): ext4_find_entry:1455: inode #2621441: comm postgres: reading directory lblock 0
+Mar 15 11:10:10 prod-db-01 kernel[0]: EXT4-fs error (device sdb1): ext4_journal_check_start:61: Detected aborted journal
+Mar 15 11:15:00 prod-db-01 oncall-dba[4401]: DBA online. Investigating disk full condition on prod-db-01. WAL archive destination /mnt/wal-archive unmounted since 10:00.
+Mar 15 11:18:00 prod-db-01 oncall-dba[4401]: Freeing space: moving old WAL segments to /tmp on secondary storage. Archiving destination remounted.
+Mar 15 11:19:00 prod-db-01 cron[1301]: disk-monitor: Disk usage /var/lib/postgresql/data: 88% used (880GB/1TB). Space recovered: 120GB.
+Mar 15 11:20:00 prod-db-01 postgres[1201]: [701-1] LOG:  database system was shut down at 2024-03-15 11:10:01 UTC
+Mar 15 11:20:01 prod-db-01 postgres[1201]: [702-1] LOG:  entering standby mode
+Mar 15 11:20:05 prod-db-01 postgres[1201]: [703-1] LOG:  database system is ready to accept read only connections
+Mar 15 11:20:10 prod-db-01 postgres[1201]: [704-1] LOG:  database system is ready to accept connections
+Mar 15 11:20:12 prod-db-01 ecommerce-api[3401]: [INFO] Database connection re-established host=prod-db-01.internal:5432 latency=12ms
+Mar 15 11:22:00 prod-db-01 postgres[2401]: [801-1] LOG:  standby prod-db-02.internal reconnected. Streaming WAL from LSN 1A/F3000000.
+Mar 15 11:25:00 prod-db-01 postgres[2401]: [802-1] LOG:  replication lag normalized. lag=0s
+Mar 15 11:30:00 prod-db-01 alertmanager[2201]: ALERT RESOLVED: PostgreSQLDown duration=20m host=prod-db-01.internal
+Mar 15 11:30:01 prod-db-01 alertmanager[2201]: ALERT RESOLVED: DiskUsageEmergency duration=30m host=prod-db-01.internal
+Mar 15 10:00:00 prod-db-01 oncall-dba[4401]: Incident resolved. Root cause: WAL archive NFS mount lost at 10:00 due to NFS server reboot (CHG-2024-0887). WAL segments accumulated locally filling disk. Actions: remounted NFS, freed 120GB WAL, restarted PostgreSQL, re-established standby replication. Long-term fix: configure WAL archive failure alerting + implement max_wal_size cap. Incident P-20241820 duration=3h total_write_failures=412 transactions_aborted=31

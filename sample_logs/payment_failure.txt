@@ -1,0 +1,36 @@
+2024-03-15T10:00:01.003Z [INFO]  service=webhook-service host=prod-webhook-01.internal msg="Stripe webhook listener ready" endpoint=POST /webhooks/stripe port=443 tls=true
+2024-03-15T10:00:01.115Z [INFO]  service=order-service host=prod-order-01.internal msg="Application healthy" version=v4.1.2
+2024-03-15T10:04:33.002Z [INFO]  service=webhook-service host=prod-webhook-01.internal msg="Received Stripe webhook" event=payment_intent.succeeded payment_intent=pi_3OxABC2eZvKYlo2C1234 amount=9900 currency=usd order_id=ORD-881021
+2024-03-15T10:12:17.334Z [WARN]  service=webhook-service host=prod-webhook-01.internal msg="TLS handshake timeout - Stripe cannot reach webhook endpoint" remote=54.187.174.169 error="i/o timeout" duration=30002ms
+2024-03-15T10:12:17.558Z [WARN]  service=webhook-service host=prod-webhook-01.internal msg="TLS handshake timeout - Stripe cannot reach webhook endpoint" remote=54.187.174.169 error="i/o timeout" duration=30001ms
+2024-03-15T10:12:18.002Z [ERROR] service=webhook-service host=prod-webhook-01.internal msg="Webhook delivery failed from Stripe" event=payment_intent.succeeded payment_intent=pi_3OxDEF2eZvKYlo2C5678 status=UNDELIVERED retry_scheduled_at=2024-03-15T10:13:18Z
+2024-03-15T10:12:18.225Z [ERROR] service=webhook-service host=prod-webhook-01.internal msg="Webhook delivery failed from Stripe" event=payment_intent.succeeded payment_intent=pi_3OxGHI2eZvKYlo2C9012 status=UNDELIVERED retry_scheduled_at=2024-03-15T10:13:18Z
+2024-03-15T10:13:18.003Z [ERROR] service=webhook-service host=prod-webhook-01.internal msg="Stripe webhook retry 1 failed" payment_intent=pi_3OxDEF2eZvKYlo2C5678 error="connection refused"
+2024-03-15T10:13:18.115Z [ERROR] service=webhook-service host=prod-webhook-01.internal msg="Stripe webhook retry 1 failed" payment_intent=pi_3OxGHI2eZvKYlo2C9012 error="connection refused"
+2024-03-15T10:14:20.004Z [WARN]  service=order-service host=prod-order-01.internal msg="Order stuck in PENDING_PAYMENT" order_id=ORD-881022 age=7m20s expected_transition=PAYMENT_CONFIRMED
+2024-03-15T10:14:21.115Z [WARN]  service=order-service host=prod-order-01.internal msg="Order stuck in PENDING_PAYMENT" order_id=ORD-881023 age=6m50s expected_transition=PAYMENT_CONFIRMED
+2024-03-15T10:14:22.228Z [WARN]  service=order-service host=prod-order-01.internal msg="Order stuck in PENDING_PAYMENT" order_id=ORD-881024 age=8m12s expected_transition=PAYMENT_CONFIRMED
+2024-03-15T10:15:00.003Z [ERROR] service=payment-service host=prod-payment-01.internal msg="Duplicate payment attempt detected" order_id=ORD-881022 payment_intent=pi_3OxDEF2eZvKYlo2C5678 idempotency_key=order-881022-attempt-1 duplicate_key=order-881022-attempt-2 user_id=usr-30091
+2024-03-15T10:15:00.225Z [WARN]  service=payment-service host=prod-payment-01.internal msg="Idempotency key collision" idempotency_key=order-881022-attempt-1 existing_result=PENDING new_result=PENDING action=returning_cached_response
+2024-03-15T10:15:01.004Z [ERROR] service=payment-service host=prod-payment-01.internal msg="Duplicate payment attempt detected" order_id=ORD-881023 user_id=usr-40112 attempt_count=3
+2024-03-15T10:15:01.117Z [WARN]  service=payment-service host=prod-payment-01.internal msg="Idempotency key collision" idempotency_key=order-881023-attempt-1 action=returning_cached_response
+2024-03-15T10:15:30.002Z [ERROR] service=fraud-detection host=prod-fraud-01.internal msg="Fraud rule triggered: repeated_payment_attempts" user_id=usr-30091 order_id=ORD-881022 rule=FD-RULE-042 action=FLAG confidence=0.87
+2024-03-15T10:15:30.115Z [ERROR] service=fraud-detection host=prod-fraud-01.internal msg="Fraud rule triggered: repeated_payment_attempts" user_id=usr-40112 order_id=ORD-881023 rule=FD-RULE-042 action=FLAG confidence=0.91
+2024-03-15T10:15:31.003Z [WARN]  service=fraud-detection host=prod-fraud-01.internal msg="False positive rate elevated due to webhook failures causing retry storms" fp_rate=34% normal_fp_rate=2%
+2024-03-15T10:15:31.225Z [ERROR] service=payment-service host=prod-payment-01.internal msg="Payment blocked by fraud detection" user_id=usr-30091 order_id=ORD-881022 status=BLOCKED reason="FD-RULE-042"
+2024-03-15T10:15:31.338Z [ERROR] service=payment-service host=prod-payment-01.internal msg="Payment blocked by fraud detection" user_id=usr-40112 order_id=ORD-881023 status=BLOCKED reason="FD-RULE-042"
+2024-03-15T10:16:00.003Z [ERROR] service=order-service host=prod-order-01.internal msg="Orders accumulating in PENDING_PAYMENT state" count=89 oldest_age=14m
+2024-03-15T10:20:00.002Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: WebhookDeliveryFailureRateHigh" severity=high rate=98.2% threshold=5%
+2024-03-15T10:20:00.115Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: OrdersPendingPaymentHigh" severity=high count=89 threshold=10
+2024-03-15T10:20:00.228Z [ALERT] service=monitoring host=prometheus-01.internal msg="ALERT FIRING: FraudFalsePositiveRateHigh" severity=medium rate=34% threshold=5%
+2024-03-15T10:20:01.003Z [INFO]  service=pagerduty msg="Incident created" incident_id=P-20241842 title="Stripe Webhook Delivery Failure - Payment Confirmations Delayed" urgency=high assigned_to=oncall-payments-team
+2024-03-15T10:25:18.002Z [INFO]  service=oncall-engineer msg="Engineer acknowledged. Checking webhook endpoint firewall rules." engineer=kpatel@company.com
+2024-03-15T10:28:00.003Z [INFO]  service=oncall-engineer msg="Root cause: firewall rule update at 10:11 blocked Stripe IP ranges (54.187.x.x). Reverting firewall rule." engineer=kpatel@company.com
+2024-03-15T10:28:30.002Z [INFO]  service=webhook-service host=prod-webhook-01.internal msg="TLS handshake succeeding from Stripe IP" remote=54.187.174.169 latency=48ms
+2024-03-15T10:28:31.003Z [INFO]  service=webhook-service host=prod-webhook-01.internal msg="Stripe webhook received" event=payment_intent.succeeded payment_intent=pi_3OxDEF2eZvKYlo2C5678
+2024-03-15T10:28:31.225Z [INFO]  service=order-service host=prod-order-01.internal msg="Order status updated" order_id=ORD-881022 status=PENDING_PAYMENT→PAYMENT_CONFIRMED
+2024-03-15T10:28:32.003Z [INFO]  service=order-service host=prod-order-01.internal msg="Order status updated" order_id=ORD-881023 status=PENDING_PAYMENT→PAYMENT_CONFIRMED
+2024-03-15T10:35:00.002Z [INFO]  service=fraud-detection host=prod-fraud-01.internal msg="False positive rate normalizing" fp_rate=2.1%
+2024-03-15T10:40:00.003Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: WebhookDeliveryFailureRateHigh" duration=20m
+2024-03-15T10:40:00.115Z [INFO]  service=monitoring host=prometheus-01.internal msg="ALERT RESOLVED: OrdersPendingPaymentHigh" duration=20m
+2024-03-15T11:00:15.004Z [INFO]  service=oncall-engineer msg="Incident resolved. Root cause: automated firewall rule update (ticket CHG-2024-0891) blocked Stripe webhook IP range. Reverted rule, manually reviewed 89 PENDING orders: 87 confirmed payments processed, 2 genuinely failed. 23 users with fraud-blocked payments manually cleared." incident_id=P-20241842 duration=1h0m15s
