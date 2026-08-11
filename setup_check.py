@@ -36,6 +36,7 @@ def check(label: str, passed: bool, detail: str = ""):
 all_passed = True
 
 # ── Check 1: Python version ────────────────────────────────────────────────
+# Added for PR-review agent POC: verifies python version compatibility
 py_version = sys.version_info
 py_ok = py_version >= (3, 10)
 all_passed &= check(
