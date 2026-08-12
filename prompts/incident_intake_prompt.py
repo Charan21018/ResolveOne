@@ -43,15 +43,24 @@ Analyze the provided incident description and/or log content. Extract the key me
 {raw_input}
 
 ## Analysis Instructions
+
+### Step 0 – Incident Detection (do this FIRST, before anything else)
+Before classifying anything, decide whether the input actually shows evidence of a genuine incident or problem. Look for concrete signs of trouble: errors, exceptions, stack traces, crashes, timeouts, failed requests, resource exhaustion, security violations, or other anomalies.
+
+A log that consists of successful requests, healthy status/heartbeat checks, normal INFO-level operational messages, and shows no error/warning/critical indicators is NOT an incident — it is evidence of normal, healthy operation. Do not invent a plausible-sounding incident when the data does not actually contain one. It is correct and expected to report that no incident occurred when that is what the evidence shows.
+
+Set `incident_detected` to `false` if you find no genuine evidence of a problem. In that case, still fill in the remaining fields with minimal, neutral values as described below — they will not be shown to the user as an incident, but the schema still requires them.
+
 Carefully read the entire input and determine:
 
-1. **Incident Type**: A concise label for the type of failure (e.g., "Database Connection Timeout", "Service Crash", "Authentication Failure", "Deployment Rollback", "Memory Exhaustion", "API Latency Spike").
+1. **Incident Type**: A concise label for the type of failure (e.g., "Database Connection Timeout", "Service Crash", "Authentication Failure", "Deployment Rollback", "Memory Exhaustion", "API Latency Spike"). If `incident_detected` is `false`, use `"No Incident Detected"`.
 
 2. **Severity**: Classify as one of:
    - `Critical` — Service is completely down, major revenue/user impact, requires immediate all-hands response
    - `High` — Core functionality severely degraded, significant user impact, requires urgent response within 1 hour
    - `Medium` — Partial functionality affected, moderate user impact, requires response within 4 hours
    - `Low` — Minor degradation, minimal user impact, can be addressed in normal business hours
+   - If `incident_detected` is `false`, use `"Low"`.
 
 3. **Affected Service**: The primary service, application, microservice, or system that is experiencing the issue. Be specific (e.g., "PostgreSQL Database Cluster", "User Authentication Service", "Payment Gateway API").
 
@@ -72,13 +81,15 @@ Carefully read the entire input and determine:
 
 7. **Reported At**: Extract the earliest timestamp visible in the input, or use the current context to determine when the incident was reported. Format as ISO 8601 (YYYY-MM-DDTHH:MM:SSZ).
 
-8. **Raw Summary**: Write a clean, professional 3-5 sentence plain English summary of the incident suitable for an executive briefing. Include what happened, what systems are affected, and the immediate business impact.
+8. **Raw Summary**: Write a clean, professional 3-5 sentence plain English summary of the incident suitable for an executive briefing. Include what happened, what systems are affected, and the immediate business impact. If `incident_detected` is `false`, instead summarize in 1-2 sentences that the data was reviewed and shows normal, healthy operation with no issues found.
 
 ## Output Format
 Return ONLY a valid JSON object with no additional text, explanations, or markdown formatting. The JSON must exactly match this schema:
 
 ```json
 {{
+  "incident_detected": true or false,
+  "no_incident_reason": "string — only meaningful when incident_detected is false; briefly explain what you reviewed and why it shows no problem. Empty string otherwise.",
   "incident_type": "string",
   "severity": "Critical|High|Medium|Low",
   "affected_service": "string",

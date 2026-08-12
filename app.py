@@ -1140,6 +1140,40 @@ def render_recommendations_section(state: SentinelState) -> None:
                 st.markdown(f"- {item}")
 
 
+def render_no_incident_panel(state: SentinelState) -> None:
+    """
+    Renders a clean "no incident detected" panel instead of the full
+    severity/RCA dashboard.
+
+    WHY THIS EXISTS:
+        When the Incident Intake Agent determines the uploaded log shows no
+        real problem, the workflow short-circuits (see workflow/graph.py)
+        and skips Timeline/Evidence/RCA/Recommendation entirely. Showing the
+        normal dashboard in that case would still display a fabricated
+        severity badge for something that isn't an incident, so this renders
+        a distinct, honest panel instead.
+
+    Args:
+        state: The final SentinelState after the short-circuited workflow.
+    """
+    summary = state.get("incident_summary", {}) or {}
+    reason = summary.get("no_incident_reason") or (
+        "The analyzed log shows normal, healthy operation with no errors or anomalies."
+    )
+
+    st.markdown(f"""
+    <div class="sentinel-card" style="text-align: center; padding: 40px 24px;">
+        <div style="font-size: 3rem; margin-bottom: 12px;">✅</div>
+        <div style="color: #4ade80; font-weight: 700; font-size: 1.2rem; margin-bottom: 12px;">
+            No Incident Detected
+        </div>
+        <div style="color: #94a3b8; max-width: 600px; margin: 0 auto; line-height: 1.7;">
+            {reason}
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+
 def render_report_section(state: SentinelState) -> None:
     """
     Renders the final report section with download button.
@@ -1408,23 +1442,34 @@ def main():
         if error:
             st.error(f"⚠️ **Partial results may be incomplete:** {error}")
 
-        # Render all dashboard sections
-        render_incident_overview(final_state)
-        st.markdown("---")
+        # WHY BRANCH HERE:
+        #   When the Incident Intake Agent found no real incident, the graph
+        #   short-circuits (workflow/graph.py) and skips straight to a final
+        #   report — timeline/evidence/RCA/recommendations were never run, so
+        #   render a dedicated panel instead of the full severity dashboard.
+        incident_summary = final_state.get("incident_summary", {}) or {}
+        if incident_summary.get("incident_detected") is False:
+            render_no_incident_panel(final_state)
+            st.markdown("---")
+            render_report_section(final_state)
+        else:
+            # Render all dashboard sections
+            render_incident_overview(final_state)
+            st.markdown("---")
 
-        render_timeline_section(final_state)
-        st.markdown("---")
+            render_timeline_section(final_state)
+            st.markdown("---")
 
-        render_evidence_section(final_state)
-        st.markdown("---")
+            render_evidence_section(final_state)
+            st.markdown("---")
 
-        render_root_cause_section(final_state)
-        st.markdown("---")
+            render_root_cause_section(final_state)
+            st.markdown("---")
 
-        render_recommendations_section(final_state)
-        st.markdown("---")
+            render_recommendations_section(final_state)
+            st.markdown("---")
 
-        render_report_section(final_state)
+            render_report_section(final_state)
 
         # ── Debug Section (Development Mode Only) ─────────────────────────────
         if settings.is_development():

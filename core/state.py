@@ -54,6 +54,11 @@ class IncidentSummary(TypedDict, total=False):
         agent outputs in Agentic AI pipelines.
 
     Fields:
+        incident_detected: Whether the input actually shows evidence of a real
+            incident/problem. False means the log/description shows normal,
+            healthy operation — the downstream agents are skipped in that case.
+        no_incident_reason: Brief explanation of why no incident was found
+            (only meaningful when incident_detected is False).
         incident_type: Classification of the incident (e.g., "Database Failure").
         severity: Impact level – Critical / High / Medium / Low.
         affected_service: The primary system or service experiencing the issue.
@@ -63,6 +68,8 @@ class IncidentSummary(TypedDict, total=False):
         reported_at: Timestamp when the incident was first reported.
         raw_summary: The original incident description in plain text.
     """
+    incident_detected: bool
+    no_incident_reason: str
     incident_type: str
     severity: str
     affected_service: str
