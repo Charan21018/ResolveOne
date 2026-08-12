@@ -64,6 +64,7 @@ from agents.evidence_validation_agent import run_evidence_validation_agent
 from agents.root_cause_agent import run_root_cause_agent
 from agents.recommendation_agent import run_recommendation_agent
 from agents.report_generation_agent import run_report_generation_agent
+from agents.no_incident_agent import run_no_incident_agent
 
 logger = logging.getLogger(__name__)
 
@@ -90,7 +91,33 @@ AGENT_DISPLAY_NAMES = {
     "root_cause_analysis": "🎯 Root Cause Analysis Agent",
     "recommendation": "💡 Recommendation Agent",
     "report_generation": "📝 Report Generation Agent",
+    "no_incident_report": "✅ No Incident Detected",
 }
+
+
+def _route_after_intake(state: SentinelState) -> str:
+    """
+    Conditional edge function evaluated right after the Incident Intake Agent.
+
+    WHY THIS EXISTS:
+        Without this branch, every uploaded log — even a clean, healthy one —
+        was forced through Timeline Extraction, Evidence Validation, Root
+        Cause Analysis, and Recommendations, all of which assume an incident
+        exists and have no way to say otherwise. This function reads the
+        'incident_detected' flag the Incident Intake Agent just set and routes
+        straight to the short-circuit "no incident" node when it's False,
+        instead of continuing the full pipeline.
+
+    Args:
+        state: Current SentinelState after the incident_intake node has run.
+
+    Returns:
+        str: The name of the next node to execute.
+    """
+    incident_summary = state.get("incident_summary") or {}
+    if incident_summary.get("incident_detected") is False:
+        return "no_incident_report"
+    return "timeline_extraction"
 
 
 def build_sentinel_graph() -> CompiledStateGraph:
@@ -142,20 +169,44 @@ def build_sentinel_graph() -> CompiledStateGraph:
         graph_builder.add_node(node_name, node_function)
         logger.debug(f"  ✅ Node added: {node_name}")
 
+    # The no-incident short-circuit node isn't part of the main linear
+    # registry because it's only reached conditionally (see below).
+    graph_builder.add_node("no_incident_report", run_no_incident_agent)
+    logger.debug("  ✅ Node added: no_incident_report")
+
     # ── Step 3: Connect nodes with directed edges ─────────────────────────────
     # add_edge(source, destination) creates a directed connection.
     # The graph will execute source → destination in order.
     #
     # GRAPH STRUCTURE:
-    #   START → incident_intake → timeline_extraction → evidence_validation
-    #         → root_cause_analysis → recommendation → report_generation → END
+    #   START → incident_intake ─┬─(incident detected)──→ timeline_extraction
+    #                             │                         → evidence_validation
+    #                             │                         → root_cause_analysis
+    #                             │                         → recommendation
+    #                             │                         → report_generation → END
+    #                             └─(no incident)─────────→ no_incident_report → END
 
     # Connect START to the first node (graph entry point)
     # START is a LangGraph constant representing the beginning of the workflow
     graph_builder.add_edge(START, AGENT_REGISTRY[0][0])
 
-    # Connect each agent to the next agent in sequence
-    for i in range(len(AGENT_REGISTRY) - 1):
+    # incident_intake branches conditionally instead of a fixed add_edge:
+    # if the Incident Intake Agent found no real incident, skip straight to
+    # the short-circuit node instead of forcing the rest of the pipeline to
+    # analyze a non-existent problem.
+    graph_builder.add_conditional_edges(
+        AGENT_REGISTRY[0][0],
+        _route_after_intake,
+        {
+            "timeline_extraction": "timeline_extraction",
+            "no_incident_report": "no_incident_report",
+        },
+    )
+    logger.debug("  ✅ Conditional edge added: incident_intake → {timeline_extraction | no_incident_report}")
+
+    # Connect each remaining agent to the next agent in sequence
+    # (starting at index 1 since incident_intake's outgoing edge is conditional)
+    for i in range(1, len(AGENT_REGISTRY) - 1):
         current_node = AGENT_REGISTRY[i][0]
         next_node = AGENT_REGISTRY[i + 1][0]
         graph_builder.add_edge(current_node, next_node)
@@ -166,6 +217,10 @@ def build_sentinel_graph() -> CompiledStateGraph:
     last_node = AGENT_REGISTRY[-1][0]
     graph_builder.add_edge(last_node, END)
     logger.debug(f"  ✅ Edge added: {last_node} → END")
+
+    # The short-circuit node also terminates the workflow
+    graph_builder.add_edge("no_incident_report", END)
+    logger.debug("  ✅ Edge added: no_incident_report → END")
 
     # ── Step 4: Compile the graph ─────────────────────────────────────────────
     # compile() validates the graph structure and produces an executable object.
@@ -181,8 +236,8 @@ def build_sentinel_graph() -> CompiledStateGraph:
 
     logger.info(
         f"✅ ResolveOne graph compiled successfully. "
-        f"Nodes: {len(AGENT_REGISTRY)} | "
-        f"Edges: {len(AGENT_REGISTRY) + 1}"
+        f"Nodes: {len(AGENT_REGISTRY) + 1} | "
+        f"Edges: {len(AGENT_REGISTRY) + 2}"
     )
 
     return compiled_graph

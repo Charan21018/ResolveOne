@@ -164,7 +164,24 @@ def run_incident_intake_agent(state: SentinelState) -> dict[str, Any]:
     #   missing key. We always validate and sanitize LLM output.
     from datetime import datetime
 
+    # WHY MANUAL BOOL COERCION (not safe_get's expected_type=bool):
+    #   safe_get's type coercion does `bool(value)`, which turns the STRING
+    #   "false" into True (any non-empty string is truthy). Since incident_detected
+    #   gates whether the rest of the pipeline runs at all, we coerce explicitly
+    #   instead of risking that trap. Default is True (assume a real incident)
+    #   so ambiguous/missing values fail safe toward the old "always analyze"
+    #   behavior rather than silently hiding a real incident.
+    raw_incident_detected = parsed.get("incident_detected", True)
+    if isinstance(raw_incident_detected, bool):
+        incident_detected = raw_incident_detected
+    elif isinstance(raw_incident_detected, str):
+        incident_detected = raw_incident_detected.strip().lower() not in ("false", "no", "0", "")
+    else:
+        incident_detected = True
+
     incident_summary: IncidentSummary = {
+        "incident_detected": incident_detected,
+        "no_incident_reason": safe_get(parsed, "no_incident_reason", ""),
         "incident_type": safe_get(parsed, "incident_type", "Unknown Incident"),
         "severity": safe_get(parsed, "severity", "High"),
         "affected_service": safe_get(parsed, "affected_service", "Unknown Service"),
@@ -183,6 +200,7 @@ def run_incident_intake_agent(state: SentinelState) -> dict[str, Any]:
 
     logger.info(
         f"✅ {AGENT_NAME} completed. "
+        f"Incident detected: {incident_detected} | "
         f"Type: {incident_summary['incident_type']} | "
         f"Severity: {incident_summary['severity']} | "
         f"Service: {incident_summary['affected_service']}"
